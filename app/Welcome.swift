@@ -5,7 +5,6 @@ struct Welcome: View {
     @ObservedObject var m: Model
     var close: () -> Void
     @State private var trying = ""
-    @State private var sent = false
     @FocusState private var typing: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -22,17 +21,16 @@ struct Welcome: View {
             }
             step(done: m.ready, "Turn on Input Monitoring") {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(m.ready ? "Seaglass can hear key presses in every app." : "macOS keeps Seaglass silent in other apps until you do. In the list, switch on Seaglass.")
+                    Text(m.ready ? "Seaglass can hear key presses in every app."
+                         : m.asked ? "Switch on Seaglass in the list. If macOS asks, click Quit & Reopen. It comes back by itself."
+                         : "macOS keeps Seaglass silent in other apps until you do. In the list, switch on Seaglass.")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     if !m.ready {
-                        Button("Open System Settings") { sent = true; m.openSettings() }
-                            .buttonStyle(.borderedProminent).tint(Color(red: 0.06, green: 0.35, blue: 0.33)).controlSize(.large)
-                        if sent {
-                            HStack(spacing: 6) {
-                                Text("Already on, but still silent?").foregroundStyle(.secondary)
-                                Button("Reopen Seaglass") { m.relaunch() }.buttonStyle(.link)
-                            }.font(.system(size: 12))
-                        }
+                        HStack(spacing: 10) {
+                            Button("Open System Settings") { m.openSettings() }
+                                .buttonStyle(.borderedProminent).tint(Color(red: 0.06, green: 0.35, blue: 0.33))
+                            if m.asked { Button("I turned it on") { m.relaunch() } }
+                        }.controlSize(.large)
                     }
                 }
             }
@@ -62,6 +60,7 @@ struct Welcome: View {
 
 @MainActor enum WelcomeWindow {
     private static var window: NSWindow?
+    static var isOpen: Bool { window?.isVisible ?? false }
     static func show(_ m: Model) {
         if window == nil {
             let host = NSHostingController(rootView: Welcome(m: m) { window?.close() })

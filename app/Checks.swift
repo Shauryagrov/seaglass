@@ -35,7 +35,7 @@ enum Checks {
     @MainActor static func snapshot(_ path: String) { draw(Panel(m: SeaglassApp.model), path) }
     @MainActor static func welcome(_ path: String) {
         let m = SeaglassApp.model
-        draw(Welcome(m: m) {}, path); m.ready = true; draw(Welcome(m: m) {}, path + "-ready.png")
+        draw(Welcome(m: m) {}, path); m.asked = true; draw(Welcome(m: m) {}, path + "-asked.png"); m.ready = true; draw(Welcome(m: m) {}, path + "-ready.png")
     }
     @MainActor private static func draw<V: View>(_ view: V, _ path: String) {
         let v = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)))

@@ -62,14 +62,16 @@ struct Pebble: Shape {
         let gate = self.gate, mixer = self.mixer
         listener.onKey = { k, down in if gate.pointee { mixer.press(k, isDown: down) } }
         listener.onToggle = { [weak self] in DispatchQueue.main.async { self?.on.toggle() } }
+        closeOthers()
         listener.registerHotKey()
         check()
         // Keeps watching, so the welcome window and menu react when the switch is flipped.
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
-        if !ready || !d.bool(forKey: "welcomed") { WelcomeWindow.show(self) }
-        d.set(true, forKey: "welcomed")
+        // Also shown once when it first works: macOS may have done the reopening, and people should see that it's on.
+        if !ready || !d.bool(forKey: "confirmed") || CommandLine.arguments.contains("--reopened") { WelcomeWindow.show(self) }
+        d.set(ready, forKey: "confirmed")
     }
     private func check() {
         let a = Listener.allowed
@@ -77,16 +79,53 @@ struct Pebble: Shape {
         if allowed != a { allowed = a }
         let r = a && listener.running
         if ready != r { ready = r }
+        // Reopen once the switch is on. A copy that was just reopened never does it again, so this can't loop.
+        if !r, asked || WelcomeWindow.isOpen, !CommandLine.arguments.contains("--reopened") || asked {
+            guard !asking else { return }
+            asking = true
+            freshCheck { yes in self.asking = false; if yes, !self.ready { self.relaunch() } }
+        }
+    }
+    @Published var asked = false
+    private var asking = false, reopening = false
+    /// macOS often keeps telling a running app "no" after the switch is flipped, so ask from a fresh process.
+    private func freshCheck(_ then: @escaping @MainActor (Bool) -> Void) {
+        let p = Process(); p.executableURL = Bundle.main.executableURL; p.arguments = ["--allowed"]
+        p.terminationHandler = { p in
+            let yes = p.terminationStatus == 0
+            DispatchQueue.main.async { MainActor.assumeIsolated { then(yes) } }
+        }
+        do { try p.run() } catch { then(false) }
     }
     func openSettings() {
-        Listener.ask() // puts Seaglass in the list, so there is a switch to flip
+        guard !asked else { return showSettings() }
+        freshCheck { yes in if yes { self.relaunch() } else { self.clearAndAsk() } }
+    }
+    private func clearAndAsk() {
+        // A switch left by an older copy looks on but doesn't count for this one: clear it, then ask again.
+        let t = Process(); t.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        t.arguments = ["reset", "ListenEvent", Bundle.main.bundleIdentifier ?? "app.web.seaglass"]
+        t.standardOutput = FileHandle.nullDevice; t.standardError = FileHandle.nullDevice
+        t.terminationHandler = { _ in DispatchQueue.main.async { MainActor.assumeIsolated {
+            Listener.ask() // puts Seaglass in the list, so there is a switch to flip
+            self.asked = true; self.showSettings()
+        } } }
+        do { try t.run() } catch { Listener.ask(); asked = true; showSettings() }
+    }
+    private func showSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
     }
     func relaunch() {
-        let c = NSWorkspace.OpenConfiguration(); c.createsNewApplicationInstance = true
+        guard !reopening else { return }
+        reopening = true
+        let c = NSWorkspace.OpenConfiguration(); c.createsNewApplicationInstance = true; c.arguments = ["--reopened"]
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: c) { app, _ in
-            if app != nil { DispatchQueue.main.async { NSApp.terminate(nil) } }
+            DispatchQueue.main.async { MainActor.assumeIsolated { if app != nil { NSApp.terminate(nil) } else { self.reopening = false } } }
         }
+    }
+    /// Only one Seaglass at a time: a second copy would double every sound and confuse the permission.
+    private func closeOthers() {
+        for a in NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "") where a != .current { a.terminate() }
     }
     private let gate: UnsafeMutablePointer<Bool> = { let p = UnsafeMutablePointer<Bool>.allocate(capacity: 1); p.initialize(to: true); return p }()
     private func apply() {
@@ -186,6 +225,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
 @main struct SeaglassApp: App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     @MainActor static let model: Model = {
+        if CommandLine.arguments.contains("--allowed") { exit(Listener.allowed ? 0 : 1) } // see Model.freshCheck
         do { return Model(mixer: try Mixer(resources: Bundle.main.resourceURL!)) } catch { fatalError("Sounds missing: \(error)") }
     }()
     @ObservedObject private var m = SeaglassApp.model
