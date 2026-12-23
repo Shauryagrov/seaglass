@@ -1,0 +1,42 @@
+{
+ "hosting": {
+  "site": "seaglasskeys",
+  "public": "site",
+  "ignore": [
+   "**/.*"
+  ],
+  "headers": [
+   {
+    "source": "**",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
+    ]
+   },
+   {
+    "source": "**/*.dmg",
+    "headers": [
+     {
+      "key": "Content-Type",
+      "value": "application/x-apple-diskimage"
+     },
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
+    ]
+   },
+   {
+    "source": "@(sounds|img)/**",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "public,max-age=86400"
+     }
+    ]
+   }
+  ]
+ }
+}

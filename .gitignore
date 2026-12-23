@@ -1,0 +1,8 @@
+.DS_Store
+.firebase/
+.wrangler/
+node_modules/
+app/build/
+# private: stays on the owner's Mac
+app/.team
+counter/wrangler.jsonc

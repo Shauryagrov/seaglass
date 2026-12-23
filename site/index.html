@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seaglass: keyboard sounds for your Mac</title>
+<meta name="description" content="A free Mac menu bar app that gives every key a real recorded sound. Eight keyboards, no account, nothing you type is saved.">
+<meta property="og:title" content="Seaglass: keyboard sounds for your Mac">
+<meta property="og:description" content="Eight recorded keyboards for the one you already have. Free.">
+<meta property="og:image" content="https://seaglasskeys.web.app/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2f7f8f">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" as="image" href="img/shallows.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=854448bf">
+</head>
+<body>
+<a class="skip" href="#sounds">Skip to the sounds</a>
+<header class="hero" id="top">
+  <div class="sea" aria-hidden="true"></div>
+  <nav>
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="36" height="36">Seaglass</a>
+    <div class="nav-r">
+      <a class="nav-link" href="#sounds">Sounds</a><a class="nav-link" href="#install">Install</a>
+      <a class="nav-link nav-get" data-from="menu" href="Seaglass.dmg" download>Download</a>
+      <button class="glass pill" id="mute" aria-pressed="false">Sound on</button>
+    </div>
+  </nav>
+  <div class="intro">
+    <h1>Every key, worn smooth.</h1>
+    <div class="lead">
+      <p>Seaglass gives your Mac’s keyboard the sound of a better one. Eight real recordings, in every app you type in.</p>
+      <a class="cta big" id="get" data-from="hero" href="Seaglass.dmg" download><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 4v11m-5-4.5 5 5 5-5"/><path d="M5 20h14"/></svg>Download for Mac</span></a>
+      <small>Free. macOS 14 or later.</small>
+    </div>
+  </div>
+  <div class="board" id="board" role="group" aria-label="Playable keyboard"></div>
+  <p class="hint"><span class="desk">Type something.</span><span class="touch">Tap a key.</span> You’re hearing <a href="#sounds" id="now">Driftwood</a>.</p>
+  <div class="orbit" id="orbit" aria-hidden="true"></div>
+</header>
+<main>
+  <section class="sounds" id="sounds">
+    <div class="head"><h2>Eight pieces to pick up</h2><p>Each colour is a different keyboard. Press one, then type right here.</p></div>
+    <div class="shelf" id="shelf" role="group" aria-label="Choose a sound"></div>
+  </section>
+  <section class="tune">
+    <div class="stage" id="stage">
+      <span class="side" data-side="-1"></span><span class="side" data-side="1"></span><span class="main"></span>
+      <div class="glass panel" id="panel">
+        <strong id="pname">Driftwood</strong>
+        <label>Volume<input type="range" id="volume" min="0" max="1" step=".01" value=".6"></label>
+        <label>Tone<input type="range" id="tone" min="-1" max="1" step=".01" value="0"></label>
+        <label>Spread<input type="range" id="spread" min="0" max="1" step=".01" value=".5"></label>
+        <label class="sw">Key release sounds<input type="checkbox" id="releases" checked></label>
+      </div>
+    </div>
+    <div class="copy">
+      <h2>Tune it by ear</h2>
+      <p>These are the app’s own controls. Move one and watch the stone, or press a stone to hear it.</p>
+      <dl>
+        <dt>Tone</dt><dd>Left is muffled and warm. Right is sharper.</dd>
+        <dt>Spread</dt><dd>Keys on the left play from the left. Best on headphones.</dd>
+        <dt>Key release sounds</dt><dd>Real keys make a second, smaller sound on the way up. So do these.</dd>
+      </dl>
+      <p>No two presses match. Seaglass picks a different recording each time and shifts its pitch slightly.</p>
+    </div>
+  </section>
+  <section class="install" id="install">
+    <h2>Set up in about a minute</h2>
+    <ol class="steps">
+      <svg class="path" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M120 60C230-10 350 130 500 60S770-10 880 60"/></svg>
+      <li><span class="step"></span><h3>Drag it in</h3><p>Open the download and drag Seaglass to Applications.</p></li>
+      <li><span class="step"></span><h3>Open it</h3><p>Open Seaglass from Applications. macOS checks that it’s safe, then asks if you want to open it. Click Open.</p></li>
+      <li><span class="step"></span><h3>Let it listen</h3><p>A window opens with a button to System Settings. Switch on Seaglass under Input Monitoring, or it stays silent in other apps.</p></li>
+    </ol>
+    <a class="cta dark" data-from="setup" href="Seaglass.dmg" download>Download for Mac</a>
+  </section>
+  <section class="faq">
+    <div class="ask"><h2>Before you ask</h2>
+      <figure><img src="img/seaglass.jpg" width="1024" height="683" loading="lazy" alt="A stack of blue, green and clear sea glass on a stone ledge"></figure></div>
+    <div>
+      <details><summary><span class="pip"></span>Can it read what I type?</summary><p>macOS does give it key events, which is why it needs your permission. Seaglass uses only the position of each key, to choose a sound and a side. It never looks up the character, saves nothing you type, and makes no network connections.</p></details>
+      <details><summary><span class="pip"></span>Why is it quiet in password fields?</summary><p>macOS hides key presses from every other app while you type a password. The sound comes back when you leave the field.</p></details>
+      <details><summary><span class="pip"></span>How do I turn it off quickly?</summary><p>Press Control, Option and G in any app. Press them again to bring the sound back.</p></details>
+      <details><summary><span class="pip"></span>Does it work with Bluetooth headphones?</summary><p>Yes, but Bluetooth adds a delay of its own, so sounds land a little after the key. Wired headphones and speakers feel instant.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="home">
+    <h2>Take one home</h2>
+    <p>All eight are in the app, and it’s free.</p>
+    <a class="cta big" data-from="end" href="Seaglass.dmg" download><span>Download for Mac</span></a>
+    <div class="beach" id="beach" aria-hidden="true"></div>
+  </div>
+  <div class="credits">
+  <h3>Found and borrowed</h3>
+  <p>Every sound comes from a public domain (CC0) recording on Freesound. Thank you to the people who made them.</p>
+  <ul id="credits"></ul>
+  <p>Photos: <a href="https://wordpress.org/photos/photo/82869cf59c/">shallow water</a> and <a href="https://www.rawpixel.com/image/5968407/colorful-sea-glass">sea glass</a>, both CC0.</p>
+  </div>
+</footer>
+<div id="say" class="sr" aria-live="polite"></div>
+<dialog class="next" id="next" aria-labelledby="next-title">
+  <h2 id="next-title">Your download has started</h2>
+  <p id="next-lead">Three things to do once it’s finished:</p>
+  <ol>
+    <li><span class="dot"></span><div><h3>Drag it to Applications</h3><p>Open Seaglass.dmg and drag Seaglass onto the folder.</p></div></li>
+    <li><span class="dot"></span><div><h3>Open Seaglass</h3><p>It has no Dock icon. Look for the <svg viewBox="0 0 24 24" role="img" aria-label="drop"><path d="M12 2.5S5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.5-7-12.5Z"/></svg> at the top right of your screen.</p></div></li>
+    <li class="must"><span class="dot"></span><div><h3>Turn on Input Monitoring</h3><p>Click Open System Settings in the Seaglass window, then switch on Seaglass. Until you do, other apps stay silent.</p></div></li>
+  </ol>
+  <div class="row"><a href="Seaglass.dmg" data-from="again" download>Download again</a><button type="button" class="cta dark" id="next-done">Got it</button></div>
+</dialog>
+<script src="app.js?v=f61e4fcd"></script>
+</body>
+</html>
