@@ -5,7 +5,6 @@ struct Piece: Identifiable {
     let id: String, name: String, note: String, color: Color, seed: UInt64
     static let all: [Piece] = [
         .init(id: "driftwood", name: "Driftwood", note: "Low and round", color: .init(red: 0.74, green: 0.86, blue: 0.82), seed: 3),
-        .init(id: "shingle", name: "Shingle", note: "Dry and quick", color: .init(red: 0.93, green: 0.95, blue: 0.92), seed: 11),
         .init(id: "spindrift", name: "Spindrift", note: "Crisp blue switches", color: .init(red: 0.24, green: 0.52, blue: 0.82), seed: 7),
         .init(id: "kelp", name: "Kelp", note: "Soft mechanical", color: .init(red: 0.10, green: 0.45, blue: 0.30), seed: 19),
         .init(id: "whitecap", name: "Whitecap", note: "Bright and clicky", color: .init(red: 0.42, green: 0.80, blue: 0.84), seed: 23),
@@ -175,7 +174,7 @@ struct Panel: View {
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
             }
             UpdateBanner(u: m.updater)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 10) {
                 ForEach(Piece.all) { p in
                     Button { m.choose(p) } label: {
                         VStack(spacing: 5) {
@@ -241,7 +240,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     @ObservedObject private var m = SeaglassApp.model
     init() { if CommandLine.arguments.contains("--selftest") { Checks.audio() } }
     var body: some Scene {
-        MenuBarExtra { Panel(m: m) } label: { Image(systemName: m.on ? "drop.fill" : "drop") }
+        MenuBarExtra { Panel(m: m) } label: { Image(nsImage: m.on ? Mark.on : Mark.off) }
             .menuBarExtraStyle(.window)
     }
 }

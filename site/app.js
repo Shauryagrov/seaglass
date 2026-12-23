@@ -1,6 +1,5 @@
 const PIECES = [
   ['driftwood','Driftwood','Low and round','A mechanical keyboard',[189,219,209],3,'Xemptful',660387],
-  ['shingle','Shingle','Dry and quick','Single key presses',[233,240,232],11,'5ro4',609534],
   ['spindrift','Spindrift','Crisp and clicky','Cherry MX Blue switches',[78,142,214],7,'EricsSoundschmiede',382057],
   ['kelp','Kelp','Soft and light','A mechanical keyboard',[46,132,92],19,'quasifandango',581070],
   ['whitecap','Whitecap','Bright and clicky','Blue switches',[118,208,216],23,'rhinenux',631609],
@@ -11,7 +10,6 @@ const PIECES = [
 ].map(([id,name,feel,src,rgb,seed,by,fs]) => ({id,name,feel,src,rgb,seed,by,fs}));
 const ABOUT = {
   driftwood:'A rounded knock from a mechanical keyboard. Easy to leave on all day.',
-  shingle:'Single key presses, one at a time. A dry tap with a low thump under it.',
   spindrift:'Cherry MX Blue switches. Every press gives you a crisp, clear click.',
   kelp:'A mechanical keyboard with a light touch. Quick, gentle taps that stay out of your way.',
   whitecap:'Blue switches again, but splashier. The click is bright and right up front.',
@@ -23,11 +21,10 @@ const ABOUT = {
 // Shown under each sound. To change one, edit the names between the brackets.
 const DESIGNERS = {
   driftwood:['Shaurya Grover'],
-  shingle:['Shaurya Grover'],
   spindrift:['Shaurya Grover'],
   kelp:['Shaurya Grover'],
   whitecap:['Shaurya Grover'],
-  frost:['Shaurya Grover'],
+  frost:['Shaurya Grover', 'Om Nagre'],
   lantern:['Shaurya Grover'],
   purser:['Shaurya Grover'],
   pearl:['Shaurya Grover', 'Om Nagre'],
@@ -39,7 +36,7 @@ const rng = seed => { let s = seed; return () => (s = s * 48271 % 2147483647) / 
 const state = {pack:'driftwood', volume:.6, tone:0, spread:.5, reverb:0, releases:true, muted:false};
 const buffers = {}, held = new Map();
 let ctx, out, wet, low, high, map, last = -1;
-const mapReady = fetch('sounds/map.json?v=10').then(r => r.json()).then(m => map = m);
+const mapReady = fetch('sounds/map.json?v=11').then(r => r.json()).then(m => map = m);
 const raw = {};
 const grab = id => raw[id] ||= fetch(`sounds/${id}.wav`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[id]; throw e; });
 grab('driftwood').catch(() => {});
@@ -257,7 +254,7 @@ PIECES.forEach(p => {
 // The sounds circle the sea, evenly spaced along a rounded track so they never cut across the words.
 const FAST = .06, SLOW = .0012; // laps per second
 const ring = {pts:[], turn:0, speed:FAST, near:null};
-[[5,148],[0,116],[2,138],[6,122],[3,144],[4,118],[8,132],[7,130],[1,112]].forEach(([i, s], n, all) => {
+[[4,148],[0,116],[1,138],[5,122],[2,144],[3,118],[7,132],[6,130]].forEach(([i, s], n, all) => {
   const el = document.createElement('span'), p = PIECES[i]; el.className = 'rock'; el.style.setProperty('--z', s);
   el.innerHTML = `<span class="tag"><b>${p.name}</b><span class="desk">Click to hear it</span><span class="touch">Tap to hear it</span></span>`;
   $('orbit').append(el); const o = rock(el, p.seed, p.rgb); o.at = n / all.length; o.id = p.id;
@@ -296,17 +293,17 @@ function setStage() { // louder is bigger, muffled is frostier, wider is further
   stage.style.setProperty('--v', (.55 + state.volume * .68).toFixed(3)); stage.style.setProperty('--gap', Math.round(70 + state.spread * 170) + 'px');
   stage.style.setProperty('--tone', state.tone < -.02 ? `blur(${(-state.tone * 7).toFixed(1)}px)` : state.tone > .02 ? `contrast(${(1 + state.tone * .45).toFixed(2)}) saturate(${(1 + state.tone * .5).toFixed(2)})` : 'none');
 }
-[2, 3, 7].forEach((n, i) => { const el = document.querySelectorAll('.step')[i]; stone(el, PIECES[n], .35); el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); });
-document.querySelectorAll('.pip').forEach((el, i) => { el.className = 'pip rock'; const p = PIECES[[4, 6, 5, 3][i]], o = rock(el, p.seed, p.rgb); o.rate = .3;
+[1, 2, 6].forEach((n, i) => { const el = document.querySelectorAll('.step')[i]; stone(el, PIECES[n], .35); el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); });
+document.querySelectorAll('.pip').forEach((el, i) => { el.className = 'pip rock'; const p = PIECES[[3, 5, 4, 2][i]], o = rock(el, p.seed, p.rgb); o.rate = .3;
   el.closest('details').addEventListener('toggle', () => { if (!still.matches) o.speed = 9; }); });
-[[0,120,6],[5,150,0],[4,108,20],[2,158,4],[6,122,24],[3,150,0],[1,112,14],[7,134,2],[8,126,12]].forEach(([n, z, y]) => { const el = document.createElement('span');
+[[0,120,6],[4,150,0],[3,108,20],[1,158,4],[5,122,24],[2,150,0],[6,134,2],[7,126,12]].forEach(([n, z, y]) => { const el = document.createElement('span');
   el.style.setProperty('--z', z); el.style.setProperty('--y', y); $('beach').append(el); stone(el, PIECES[n], .3); });
 setStage();
 
 /* ---------- Download: count the press, then show what to do next ---------- */
 const COUNTER = 'https://seaglass-counter.shauryag1511.workers.dev/press', next = $('next');
 const onMac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2;
-document.querySelectorAll('.next .dot').forEach((el, i) => { el.classList.add('rock'); const p = PIECES[[2, 3, 7][i]]; rock(el, p.seed, p.rgb).rate = .3; el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); });
+document.querySelectorAll('.next .dot').forEach((el, i) => { el.classList.add('rock'); const p = PIECES[[1, 2, 6][i]]; rock(el, p.seed, p.rgb).rate = .3; el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); });
 if (!onMac) { $('next-title').textContent = 'Seaglass needs a Mac'; $('next-lead').textContent = 'Open this site on your Mac to download it, then:'; }
 document.querySelectorAll('a[data-from]').forEach(a => a.addEventListener('click', () => {
   let first = 'new'; try { if (localStorage.gotSeaglass) first = 'repeat'; localStorage.gotSeaglass = 1; } catch {} // only remembers "pressed before", never sent as an id
@@ -346,12 +343,19 @@ new ResizeObserver(frost).observe($('top')); new ResizeObserver(frost).observe(b
 /* ---------- now and then a stone says it can be pressed ---------- */
 let cueEnd, lastCue;
 function uncue() { clearTimeout(cueEnd); ring.cue?.host.classList.remove('cue'); ring.cue = null; }
+const clear = (t, h) => t.right + 16 < h.left || t.left - 16 > h.right || t.bottom + 8 < h.top || t.top - 8 > h.bottom; // label stays off the headline
+function fits(host, h) { // no room below: put the label above the stone
+  const tag = host.querySelector('.tag'), ok = () => clear(tag.getBoundingClientRect(), h);
+  host.classList.remove('up'); if (ok()) return true;
+  host.classList.add('up'); return ok();
+}
 function cue() {
   if (ring.learned) return; // someone has pressed one: no more hints
   setTimeout(cue, 5200 + Math.random() * 2600);
   if (ring.near || ring.cue || held.size || document.hidden || scrollY > innerHeight * .3) return;
+  const words = document.createRange(); words.selectNodeContents(document.querySelector('h1')); const h = words.getBoundingClientRect();
   const able = rocks.filter(o => { if (o.at === undefined || o === lastCue) return false; const b = o.host.getBoundingClientRect(), x = b.x + b.width / 2;
-    return x > 62 && x < innerWidth - 62 && b.top > 60 && b.bottom < innerHeight - 24; });
+    return x > 62 && x < innerWidth - 62 && b.top > 60 && b.bottom < innerHeight - 24 && fits(o.host, h); });
   if (!able.length) return;
   ring.cue = lastCue = able[Math.floor(Math.random() * able.length)]; ring.cue.host.classList.add('cue');
   cueEnd = setTimeout(uncue, 2300);
@@ -379,6 +383,6 @@ if (!still.matches) {
   const show = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; show.unobserve(e.target); e.target.classList.add('in');
     const o = e.target.querySelector('.rock')?._rock; if (o) o.speed = 2; }), {threshold:.12});
   const add = (sel, kind, step = 1) => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add('rv'); if (kind) el.classList.add(kind); el.style.setProperty('--i', step ? i % 4 : 0); show.observe(el); });
-  document.querySelectorAll('.piece').forEach((el, i) => { const left = i % 5 < 2; el.style.setProperty('--from', left ? '-48px' : '48px'); el.style.setProperty('--tilt', left ? '-6deg' : '6deg'); });
+  document.querySelectorAll('.piece').forEach((el, i) => { const left = i % 4 < 2; el.style.setProperty('--from', left ? '-48px' : '48px'); el.style.setProperty('--tilt', left ? '-6deg' : '6deg'); });
   add('.head > *'); add('.piece', 'roll'); add('figure', 'float'); add('.stage', 'float'); add('.copy > h2, .copy > p, .copy dl > *'); add('.install h2'); add('.steps li'); add('.install .cta'); add('.faq h2'); add('details'); add('.home > *'); add('.credits > *');
 }

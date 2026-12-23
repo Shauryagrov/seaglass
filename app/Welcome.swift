@@ -16,8 +16,10 @@ struct Welcome: View {
                 }
             }
             step(done: true, "It lives in your menu bar") {
-                Text("Look for the drop \(Image(systemName: "drop.fill")) at the top right of your screen.")
-                    .fixedSize(horizontal: false, vertical: true).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Look for the stone \(Text(Image(nsImage: Mark.on)).baselineOffset(-4)) at the top right of your screen.")
+                    if #available(macOS 26, *) { Text("Don’t see it? Turn on Seaglass in System Settings, under Menu Bar.") } // older versions have no such switch
+                }.fixedSize(horizontal: false, vertical: true).foregroundStyle(.secondary)
             }
             step(done: m.ready, "Turn on Input Monitoring") {
                 VStack(alignment: .leading, spacing: 10) {
