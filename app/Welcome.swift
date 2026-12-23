@@ -11,7 +11,7 @@ struct Welcome: View {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(m.ready ? "You’re all set" : "Seaglass is open").font(.system(size: 24, weight: .semibold, design: .rounded))
+                    Text(!m.ready ? "Seaglass is open" : CommandLine.arguments.contains("--updated") ? "Updated to \(Updater.version)" : "You’re all set").font(.system(size: 24, weight: .semibold, design: .rounded))
                     Text(m.ready ? "Type in any app to hear it." : "One switch to go before you hear it.").foregroundStyle(.secondary)
                 }
             }

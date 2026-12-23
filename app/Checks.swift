@@ -29,10 +29,30 @@ enum Checks {
                 ok = ok && good
                 print("\(good ? "ok  " : "FAIL") \(name) press L\(d.0) R\(d.1) release L\(u.0) after \(quiet.0)")
             }
+            // Reverb: a tail that fades out, never clips, and leaves nothing behind when set back to 0.
+            mx.pack = "frost"
+            func tail(_ v: Float) throws -> (Float, Float, Float) {
+                mx.set(reverb: v); mx.press(12, isDown: true, live: false); mx.flush()
+                let hit = try peak(4), after = try peak(30), end = try peak(500)
+                mx.press(12, isDown: false, live: false); mx.flush(); _ = try peak(500)
+                return (hit.0, after.0, end.0)
+            }
+            let dry = try tail(0), wet = try tail(1), back = try tail(0)
+            let late = try peak(4)
+            let fine = wet.0 <= 1 && wet.1 > dry.1 * 1.5 && back.2 < 0.001 && late.0 < 0.001
+            ok = ok && fine
+            print("\(fine ? "ok  " : "FAIL") reverb dry \(dry) wet \(wet) back \(back) left \(late.0)")
             exit(ok ? 0 : 1)
         } catch { print("FAIL \(error)"); exit(1) }
     }
-    @MainActor static func snapshot(_ path: String) { draw(Panel(m: SeaglassApp.model), path) }
+    /// `Seaglass --verify some.app` says whether that app would be accepted as an update.
+    static func verify(_ path: String) -> Never {
+        do { try Updater.verify(URL(fileURLWithPath: path), newer: false); print("accepted"); exit(0) } catch { print("refused: \(error)"); exit(1) }
+    }
+    @MainActor static func snapshot(_ path: String) {
+        let m = SeaglassApp.model
+        draw(Panel(m: m), path); m.updater.preview(); draw(Panel(m: m), path + "-update.png"); draw(UpdateNews(u: m.updater) {}, path + "-news.png")
+    }
     @MainActor static func welcome(_ path: String) {
         let m = SeaglassApp.model
         draw(Welcome(m: m) {}, path); m.asked = true; draw(Welcome(m: m) {}, path + "-asked.png"); m.ready = true; draw(Welcome(m: m) {}, path + "-ready.png")

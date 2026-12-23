@@ -31,11 +31,11 @@ This makes `app/build/Seaglass.app` for testing on your own Mac. Turn it on unde
 | Folder | What it holds |
 | --- | --- |
 | `site/` | The website: plain HTML, CSS and JavaScript |
-| `app/` | The Mac app, in Swift. `Main.swift` is the menu, `Welcome.swift` the first window, `Mixer.swift` the sound, `Listener.swift` the key presses |
+| `app/` | The Mac app, in Swift. `Main.swift` is the menu, `Welcome.swift` the first window, `Mixer.swift` the sound, `Listener.swift` the key presses, `Updater.swift` the one-click updates |
 | `counter/` | The download counter, a Cloudflare Worker. It stores totals only |
 | `tools/` | Scripts that cut the recordings and draw the icon |
 
-`app/release.sh` and publishing need the owner's Apple, Firebase and Cloudflare accounts.
+`app/release.sh` (sign the app) and `publish.sh` (put it on the site) need the owner's Apple, Firebase and Cloudflare accounts. Installed copies find new versions through `site/version.json` and update themselves in one click. They only accept a build signed by the same Apple developer account.
 
 ## Sounds and photos
 

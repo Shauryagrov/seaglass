@@ -9,7 +9,7 @@ struct Piece: Identifiable {
         .init(id: "spindrift", name: "Spindrift", note: "Crisp blue switches", color: .init(red: 0.24, green: 0.52, blue: 0.82), seed: 7),
         .init(id: "kelp", name: "Kelp", note: "Soft mechanical", color: .init(red: 0.10, green: 0.45, blue: 0.30), seed: 19),
         .init(id: "whitecap", name: "Whitecap", note: "Bright and clicky", color: .init(red: 0.42, green: 0.80, blue: 0.84), seed: 23),
-        .init(id: "buoy", name: "Buoy", note: "Vintage terminal", color: .init(red: 0.80, green: 0.47, blue: 0.13), seed: 31),
+        .init(id: "frost", name: "Frost", note: "Crisp and glassy", color: .init(red: 0.76, green: 0.85, blue: 0.98), seed: 47),
         .init(id: "lantern", name: "Lantern", note: "Buckling springs", color: .init(red: 0.67, green: 0.59, blue: 0.83), seed: 37),
         .init(id: "purser", name: "Purser", note: "Manual typewriter", color: .init(red: 0.70, green: 0.22, blue: 0.20), seed: 41),
         .init(id: "pearl", name: "Pearl", note: "Creamy and cushioned", color: .init(red: 0.95, green: 0.78, blue: 0.82), seed: 43)]
@@ -37,13 +37,14 @@ struct Pebble: Shape {
 }
 
 @MainActor final class Model: ObservableObject {
-    let mixer: Mixer, listener = Listener()
+    let mixer: Mixer, listener = Listener(), updater = Updater()
     private let d = UserDefaults.standard
     @Published var on: Bool { didSet { d.set(on, forKey: "on"); apply() } }
     @Published var pack: String { didSet { d.set(pack, forKey: "pack"); apply() } }
     @Published var volume: Double { didSet { d.set(volume, forKey: "volume"); apply() } }
     @Published var tone: Double { didSet { d.set(tone, forKey: "tone"); apply() } }
     @Published var spread: Double { didSet { d.set(spread, forKey: "spread"); apply() } }
+    @Published var reverb: Double { didSet { d.set(reverb, forKey: "reverb"); apply() } }
     @Published var releases: Bool { didSet { d.set(releases, forKey: "releases"); apply() } }
     @Published var clicks: Bool { didSet { d.set(clicks, forKey: "clicks"); apply() } }
     @Published var login = SMAppService.mainApp.status == .enabled
@@ -52,8 +53,10 @@ struct Pebble: Shape {
 
     init(mixer: Mixer) {
         self.mixer = mixer
-        d.register(defaults: ["on": true, "pack": "driftwood", "volume": 0.6, "tone": 0.0, "spread": 0.5, "releases": true, "clicks": false])
-        on = d.bool(forKey: "on"); pack = d.string(forKey: "pack")!; volume = d.double(forKey: "volume")
+        d.register(defaults: ["on": true, "pack": "driftwood", "volume": 0.6, "tone": 0.0, "spread": 0.5, "reverb": 0.0, "releases": true, "clicks": false])
+        on = d.bool(forKey: "on"); reverb = d.double(forKey: "reverb")
+        let saved = d.string(forKey: "pack")! // Frost took the place of Buoy in 1.4
+        pack = Piece.all.contains { $0.id == saved } ? saved : saved == "buoy" ? "frost" : "driftwood"; volume = d.double(forKey: "volume")
         tone = d.double(forKey: "tone"); spread = d.double(forKey: "spread")
         releases = d.bool(forKey: "releases"); clicks = d.bool(forKey: "clicks")
         apply()
@@ -63,6 +66,10 @@ struct Pebble: Shape {
         listener.onKey = { k, down in if gate.pointee { mixer.press(k, isDown: down) } }
         listener.onToggle = { [weak self] in DispatchQueue.main.async { self?.on.toggle() } }
         closeOthers()
+        updater.reopen = { [weak self] in self?.relaunch("--updated") }
+        updater.announce = { [weak self] in if let self { UpdateWindow.show(self.updater) } }
+        updater.start()
+        if CommandLine.arguments.contains("--update") { Task { await updater.check(); updater.install() } }
         listener.registerHotKey()
         check()
         // Keeps watching, so the welcome window and menu react when the switch is flipped.
@@ -70,7 +77,7 @@ struct Pebble: Shape {
             MainActor.assumeIsolated { self?.check() }
         }
         // Also shown once when it first works: macOS may have done the reopening, and people should see that it's on.
-        if !ready || !d.bool(forKey: "confirmed") || CommandLine.arguments.contains("--reopened") { WelcomeWindow.show(self) }
+        if !ready || !d.bool(forKey: "confirmed") || CommandLine.arguments.contains("--reopened") || CommandLine.arguments.contains("--updated") { WelcomeWindow.show(self) }
         d.set(ready, forKey: "confirmed")
     }
     private func check() {
@@ -115,10 +122,10 @@ struct Pebble: Shape {
     private func showSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
     }
-    func relaunch() {
+    func relaunch(_ why: String = "--reopened") {
         guard !reopening else { return }
         reopening = true
-        let c = NSWorkspace.OpenConfiguration(); c.createsNewApplicationInstance = true; c.arguments = ["--reopened"]
+        let c = NSWorkspace.OpenConfiguration(); c.createsNewApplicationInstance = true; c.arguments = [why]
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: c) { app, _ in
             DispatchQueue.main.async { MainActor.assumeIsolated { if app != nil { NSApp.terminate(nil) } else { self.reopening = false } } }
         }
@@ -131,6 +138,7 @@ struct Pebble: Shape {
     private func apply() {
         gate.pointee = on; mixer.pack = pack; mixer.spread = Float(spread); mixer.releases = releases
         listener.clicks = clicks; mixer.set(volume: Float(volume), tone: Float(tone))
+        mixer.set(reverb: Float(reverb))
     }
     func choose(_ p: Piece) {
         pack = p.id
@@ -166,6 +174,7 @@ struct Panel: View {
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
             }
+            UpdateBanner(u: m.updater)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 10) {
                 ForEach(Piece.all) { p in
                     Button { m.choose(p) } label: {
@@ -184,7 +193,7 @@ struct Panel: View {
                 }
             }
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
-                row("Volume", $m.volume, 0...1); row("Tone", $m.tone, -1...1); row("Spread", $m.spread, 0...1)
+                row("Volume", $m.volume, 0...1); row("Tone", $m.tone, -1...1); row("Spread", $m.spread, 0...1); row("Reverb", $m.reverb, 0...1)
             }
             VStack(spacing: 8) {
                 line("Key release sounds", $m.releases); line("Mouse clicks", $m.clicks)
@@ -211,6 +220,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         MainActor.assumeIsolated {
             if let i = CommandLine.arguments.firstIndex(of: "--snapshot") { Checks.snapshot(CommandLine.arguments[i + 1]); exit(0) }
+            if let i = CommandLine.arguments.firstIndex(of: "--verify") { Checks.verify(CommandLine.arguments[i + 1]) }
             if let i = CommandLine.arguments.firstIndex(of: "--snapshot-welcome") { Checks.welcome(CommandLine.arguments[i + 1]); exit(0) }
             SeaglassApp.model.begin()
         }

@@ -22,12 +22,19 @@ final class Mixer {
     private var idle: DispatchWorkItem?
     private let queue = DispatchQueue(label: "seaglass.audio", qos: .userInteractive)
     let engine = AVAudioEngine()
+    private let room = AVAudioUnitReverb()
 
     var pack = "driftwood"
     var spread: Float = 0.5
     var releases = true
     func set(volume: Float, tone: Float) {
         os_unfair_lock_lock(lock); shared[0] = volume; shared[1] = tone; os_unfair_lock_unlock(lock)
+    }
+
+    /// 0 bypasses the reverb completely, so the dry sound is untouched.
+    func set(reverb: Float) {
+        room.wetDryMix = reverb * 45
+        room.bypass = reverb < 0.005
     }
 
     init(resources: URL) throws {
@@ -76,7 +83,11 @@ final class Mixer {
             return noErr
         }
         engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: fmt)
+        engine.attach(room)
+        room.loadFactoryPreset(.mediumHall)
+        engine.connect(node, to: room, format: fmt)
+        engine.connect(room, to: engine.mainMixerNode, format: fmt)
+        set(reverb: 0)
         NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
             self?.queue.async { self?.wake() }   // headphones plugged in, output switched
         }

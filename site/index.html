@@ -14,7 +14,7 @@
 <link rel="preload" as="image" href="img/shallows.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=393393d4">
+<link rel="stylesheet" href="style.css?v=6a49b7d1">
 </head>
 <body>
 <a class="skip" href="#sounds">Skip to the sounds</a>
@@ -33,7 +33,7 @@
     <div class="lead">
       <p>Seaglass gives your Mac’s keyboard the sound of a better one. Nine real recordings, in every app you type in.</p>
       <a class="cta big" id="get" data-from="hero" href="Seaglass.dmg" download><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 4v11m-5-4.5 5 5 5-5"/><path d="M5 20h14"/></svg>Download for Mac</span></a>
-      <small>v1.3. Free. macOS 14 or later.</small>
+      <small>v1.4. Free. macOS 14 or later.</small>
     </div>
   </div>
   <div class="board" id="board" role="group" aria-label="Playable keyboard"></div>
@@ -53,6 +53,7 @@
         <label>Volume<input type="range" id="volume" min="0" max="1" step=".01" value=".6"></label>
         <label>Tone<input type="range" id="tone" min="-1" max="1" step=".01" value="0"></label>
         <label>Spread<input type="range" id="spread" min="0" max="1" step=".01" value=".5"></label>
+        <label>Reverb<input type="range" id="reverb" min="0" max="1" step=".01" value="0"></label>
         <label class="sw">Key release sounds<input type="checkbox" id="releases" checked></label>
       </div>
     </div>
@@ -62,6 +63,7 @@
       <dl>
         <dt>Tone</dt><dd>Left is muffled and warm. Right is sharper.</dd>
         <dt>Spread</dt><dd>Keys on the left play from the left. Best on headphones.</dd>
+        <dt>Reverb</dt><dd>Off to start. Turn it up and every key echoes softly.</dd>
         <dt>Key release sounds</dt><dd>Real keys make a second, smaller sound on the way up. So do these.</dd>
       </dl>
       <p>No two presses match. Seaglass picks a different recording each time and shifts its pitch slightly.</p>
@@ -81,7 +83,7 @@
     <div class="ask"><h2>Before you ask</h2>
       <figure><img src="img/seaglass.jpg" width="1024" height="683" loading="lazy" alt="A stack of blue, green and clear sea glass on a stone ledge"></figure></div>
     <div>
-      <details><summary><span class="pip"></span>Can it read what I type?</summary><p>macOS does give it key events, which is why it needs your permission. Seaglass uses only the position of each key, to choose a sound and a side. It never looks up the character, saves nothing you type, and makes no network connections.</p></details>
+      <details><summary><span class="pip"></span>Can it read what I type?</summary><p>macOS does give it key events, which is why it needs your permission. Seaglass uses only the position of each key, to choose a sound and a side. It never looks up the character, and saves nothing you type. It only goes online to check this site for a new version.</p></details>
       <details><summary><span class="pip"></span>Why is it quiet in password fields?</summary><p>macOS hides key presses from every other app while you type a password. The sound comes back when you leave the field.</p></details>
       <details><summary><span class="pip"></span>How do I turn it off quickly?</summary><p>Press Control, Option and G in any app. Press them again to bring the sound back.</p></details>
       <details><summary><span class="pip"></span>Does it work with Bluetooth headphones?</summary><p>Yes, but Bluetooth adds a delay of its own, so sounds land a little after the key. Wired headphones and speakers feel instant.</p></details>
@@ -113,6 +115,6 @@
   </ol>
   <div class="row"><a href="Seaglass.dmg" data-from="again" download>Download again</a><button type="button" class="cta dark" id="next-done">Got it</button></div>
 </dialog>
-<script src="app.js?v=a1ee0e4e"></script>
+<script src="app.js?v=ac6c0511"></script>
 </body>
 </html>

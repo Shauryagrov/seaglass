@@ -4,7 +4,7 @@ const PIECES = [
   ['spindrift','Spindrift','Crisp and clicky','Cherry MX Blue switches',[78,142,214],7,'EricsSoundschmiede',382057],
   ['kelp','Kelp','Soft and light','A mechanical keyboard',[46,132,92],19,'quasifandango',581070],
   ['whitecap','Whitecap','Bright and clicky','Blue switches',[118,208,216],23,'rhinenux',631609],
-  ['buoy','Buoy','Old and metallic','An IBM Model F',[214,130,46],31,'Fractal_',500430],
+  ['frost','Frost','Crisp and glassy','A custom keyboard',[190,212,246],47,'Reina0613',709460],
   ['lantern','Lantern','Springy, with a ping','A buckling spring keyboard',[172,150,212],37,'nakkivene66',551404],
   ['purser','Purser','Heavy and mechanical','A manual typewriter',[190,72,64],41,'PerMagnusLindborg',335898],
   ['pearl','Pearl','Creamy and cushioned','A Rainy 75',[242,200,210],43,'Techrul',815614],
@@ -15,7 +15,7 @@ const ABOUT = {
   spindrift:'Cherry MX Blue switches. Every press gives you a crisp, clear click.',
   kelp:'A mechanical keyboard with a light touch. Quick, gentle taps that stay out of your way.',
   whitecap:'Blue switches again, but splashier. The click is bright and right up front.',
-  buoy:'An old IBM Model F. Sharp and metallic, and it rings longer than the others.',
+  frost:'A custom board with hand-lubed switches. Crisp and glassy, then gone in an instant.',
   lantern:'A buckling spring keyboard. Each key snaps down and leaves a small ping.',
   purser:'A manual typewriter. Solid, heavy strikes for when you want to sound busy.',
   pearl:'Shaped from a real Rainy 75. Warm and soft, with a small pop at the bottom.',
@@ -27,19 +27,19 @@ const DESIGNERS = {
   spindrift:['Shaurya Grover'],
   kelp:['Shaurya Grover'],
   whitecap:['Shaurya Grover'],
-  buoy:['Shaurya Grover'],
+  frost:['Shaurya Grover'],
   lantern:['Shaurya Grover'],
   purser:['Shaurya Grover'],
-  pearl:['Shaurya Grover', 'Om Nagri'],
+  pearl:['Shaurya Grover', 'Om Nagre'],
 };
 const $ = id => document.getElementById(id);
 const rng = seed => { let s = seed; return () => (s = s * 48271 % 2147483647) / 2147483647; };
 
 /* ---------- sound ---------- */
-const state = {pack:'driftwood', volume:.6, tone:0, spread:.5, releases:true, muted:false};
+const state = {pack:'driftwood', volume:.6, tone:0, spread:.5, reverb:0, releases:true, muted:false};
 const buffers = {}, held = new Map();
-let ctx, out, low, high, map, last = -1;
-const mapReady = fetch('sounds/map.json?v=9').then(r => r.json()).then(m => map = m);
+let ctx, out, wet, low, high, map, last = -1;
+const mapReady = fetch('sounds/map.json?v=10').then(r => r.json()).then(m => map = m);
 const raw = {};
 const grab = id => raw[id] ||= fetch(`sounds/${id}.wav`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[id]; throw e; });
 grab('driftwood').catch(() => {});
@@ -47,18 +47,27 @@ grab('driftwood').catch(() => {});
 async function load(id) {
   if (!buffers[id]) { const data = await grab(id); await mapReady; buffers[id] ||= await ctx.decodeAudioData(data.slice(0)); }
 }
+function hall() { // a soft 1.4 second room: noise that fades and darkens
+  const n = Math.round(ctx.sampleRate * 1.4), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0;
+    for (let i = 0; i < n; i++) { const t = i / ctx.sampleRate; y += (Math.random() * 2 - 1 - y) * (.12 + .5 * Math.exp(-t / .2)); d[i] = y * Math.exp(-t / .24) * Math.min(1, t / .008); } }
+  return b;
+}
 function wake() {
   if (!ctx) {
     ctx = new (window.AudioContext || webkitAudioContext)({latencyHint:'interactive'});
     out = ctx.createGain(); low = ctx.createBiquadFilter(); high = ctx.createBiquadFilter();
     low.type = 'lowpass'; high.type = 'highshelf'; high.frequency.value = 2500;
-    low.connect(high).connect(out).connect(ctx.destination); tune();
+    low.connect(high).connect(out).connect(ctx.destination);
+    const conv = ctx.createConvolver(); conv.buffer = hall(); wet = ctx.createGain(); // the room sits beside the dry sound, so it never delays a key
+    out.connect(conv).connect(wet).connect(ctx.destination); tune();
   }
   if (ctx.state !== 'running') ctx.resume();
 }
 function tune() {
   if (!ctx) return;
   out.gain.value = state.muted ? 0 : state.volume * 1.3;
+  wet.gain.value = state.reverb * .9;
   low.frequency.value = state.tone < 0 ? 20000 * Math.pow(.06, -state.tone) : 20000;
   high.gain.value = Math.max(0, state.tone) * 7;
 }
@@ -282,7 +291,8 @@ function stone(host, p, rate, pick = () => p, code = 'Rock') { // a playable sto
 const stage = $('stage'), current = () => PIECES.find(p => p.id === state.pack);
 const staged = [...stage.querySelectorAll(':scope > span')].map(el => { const d = +el.dataset.side || 0; el.style.setProperty('--d', d);
   return stone(el, PIECES[0], d ? .5 : .3, current, d < 0 ? 'RockL' : d ? 'RockR' : 'Rock'); });
-function setStage() { // louder is bigger, muffled is frostier, wider is further apart
+function setStage() { // louder is bigger, muffled is frostier, wider is further apart, reverb spreads ripples
+  stage.style.setProperty('--echo', state.reverb);
   stage.style.setProperty('--v', (.55 + state.volume * .68).toFixed(3)); stage.style.setProperty('--gap', Math.round(70 + state.spread * 170) + 'px');
   stage.style.setProperty('--tone', state.tone < -.02 ? `blur(${(-state.tone * 7).toFixed(1)}px)` : state.tone > .02 ? `contrast(${(1 + state.tone * .45).toFixed(2)}) saturate(${(1 + state.tone * .5).toFixed(2)})` : 'none');
 }
@@ -317,7 +327,7 @@ choose(PIECES[0]);
 addEventListener('load', () => setTimeout(() => PIECES.forEach(p => grab(p.id).catch(() => {})), 1200));
 
 /* ---------- controls ---------- */
-for (const id of ['volume','tone','spread']) {
+for (const id of ['volume','tone','spread','reverb']) {
   $(id).addEventListener('input', e => { state[id] = +e.target.value; tune(); setStage(); });
   $(id).addEventListener('change', tap);
 }
