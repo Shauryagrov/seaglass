@@ -11,7 +11,7 @@ enum Checks {
             try mx.engine.enableManualRenderingMode(.offline, format: fmt, maximumFrameCount: 512)
             try mx.engine.start()
             let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 512)!
-            var ok = mx.packs.count == 8
+            var ok = mx.packs.count == Piece.all.count
             func peak(_ blocks: Int) throws -> (Float, Float) {
                 var l: Float = 0, r: Float = 0
                 for _ in 0..<blocks {

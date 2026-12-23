@@ -11,7 +11,8 @@ struct Piece: Identifiable {
         .init(id: "whitecap", name: "Whitecap", note: "Bright and clicky", color: .init(red: 0.42, green: 0.80, blue: 0.84), seed: 23),
         .init(id: "buoy", name: "Buoy", note: "Vintage terminal", color: .init(red: 0.80, green: 0.47, blue: 0.13), seed: 31),
         .init(id: "lantern", name: "Lantern", note: "Buckling springs", color: .init(red: 0.67, green: 0.59, blue: 0.83), seed: 37),
-        .init(id: "purser", name: "Purser", note: "Manual typewriter", color: .init(red: 0.70, green: 0.22, blue: 0.20), seed: 41)]
+        .init(id: "purser", name: "Purser", note: "Manual typewriter", color: .init(red: 0.70, green: 0.22, blue: 0.20), seed: 41),
+        .init(id: "pearl", name: "Pearl", note: "Creamy and cushioned", color: .init(red: 0.95, green: 0.78, blue: 0.82), seed: 43)]
 }
 
 struct Pebble: Shape {
@@ -126,7 +127,7 @@ struct Panel: View {
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 10) {
                 ForEach(Piece.all) { p in
                     Button { m.choose(p) } label: {
                         VStack(spacing: 5) {

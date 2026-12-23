@@ -6,3 +6,6 @@ app/build/
 # private: stays on the owner's Mac
 app/.team
 counter/wrangler.jsonc
+drafts/
+tools/raw/
+tools/packs/

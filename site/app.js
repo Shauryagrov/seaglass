@@ -7,6 +7,7 @@ const PIECES = [
   ['buoy','Buoy','Old and metallic','An IBM Model F',[214,130,46],31,'Fractal_',500430],
   ['lantern','Lantern','Springy, with a ping','A buckling spring keyboard',[172,150,212],37,'nakkivene66',551404],
   ['purser','Purser','Heavy and mechanical','A manual typewriter',[190,72,64],41,'PerMagnusLindborg',335898],
+  ['pearl','Pearl','Creamy and cushioned','A Rainy 75',[242,200,210],43,'Techrul',815614],
 ].map(([id,name,feel,src,rgb,seed,by,fs]) => ({id,name,feel,src,rgb,seed,by,fs}));
 const $ = id => document.getElementById(id);
 const rng = seed => { let s = seed; return () => (s = s * 48271 % 2147483647) / 2147483647; };
@@ -15,7 +16,7 @@ const rng = seed => { let s = seed; return () => (s = s * 48271 % 2147483647) / 
 const state = {pack:'driftwood', volume:.6, tone:0, spread:.5, releases:true, muted:false};
 const buffers = {}, held = new Map();
 let ctx, out, low, high, map, last = -1;
-const mapReady = fetch('sounds/map.json').then(r => r.json()).then(m => map = m);
+const mapReady = fetch('sounds/map.json?v=9').then(r => r.json()).then(m => map = m);
 const raw = {};
 const grab = id => raw[id] ||= fetch(`sounds/${id}.wav`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete raw[id]; throw e; });
 grab('driftwood').catch(() => {});
@@ -221,10 +222,10 @@ PIECES.forEach(p => {
   const li = document.createElement('li');
   li.innerHTML = `${p.name}: <a href="https://freesound.org/people/${p.by}/sounds/${p.fs}/">${p.by}</a>`; $('credits').append(li);
 });
-// The eight sounds circle the sea, evenly spaced along a rounded track so they never cut across the words.
+// The sounds circle the sea, evenly spaced along a rounded track so they never cut across the words.
 const FAST = .06, SLOW = .0012; // laps per second
 const ring = {pts:[], turn:0, speed:FAST, near:null};
-[[5,148],[0,116],[2,138],[6,122],[3,144],[4,118],[7,130],[1,112]].forEach(([i, s], n, all) => {
+[[5,148],[0,116],[2,138],[6,122],[3,144],[4,118],[8,132],[7,130],[1,112]].forEach(([i, s], n, all) => {
   const el = document.createElement('span'), p = PIECES[i]; el.className = 'rock'; el.style.setProperty('--z', s);
   el.innerHTML = `<span class="tag"><b>${p.name}</b><span class="desk">Click to hear it</span><span class="touch">Tap to hear it</span></span>`;
   $('orbit').append(el); const o = rock(el, p.seed, p.rgb); o.at = n / all.length; o.id = p.id;
@@ -265,7 +266,7 @@ function setStage() { // louder is bigger, muffled is frostier, wider is further
 [2, 3, 7].forEach((n, i) => { const el = document.querySelectorAll('.step')[i]; stone(el, PIECES[n], .35); el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); });
 document.querySelectorAll('.pip').forEach((el, i) => { el.className = 'pip rock'; const p = PIECES[[4, 6, 5, 3][i]], o = rock(el, p.seed, p.rgb); o.rate = .3;
   el.closest('details').addEventListener('toggle', () => { if (!still.matches) o.speed = 9; }); });
-[[0,120,6],[5,150,0],[4,108,20],[2,158,4],[6,122,24],[3,150,0],[1,112,14],[7,134,2]].forEach(([n, z, y]) => { const el = document.createElement('span');
+[[0,120,6],[5,150,0],[4,108,20],[2,158,4],[6,122,24],[3,150,0],[1,112,14],[7,134,2],[8,126,12]].forEach(([n, z, y]) => { const el = document.createElement('span');
   el.style.setProperty('--z', z); el.style.setProperty('--y', y); $('beach').append(el); stone(el, PIECES[n], .3); });
 setStage();
 
@@ -345,6 +346,6 @@ if (!still.matches) {
   const show = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; show.unobserve(e.target); e.target.classList.add('in');
     const o = e.target.querySelector('.rock')?._rock; if (o) o.speed = 2; }), {threshold:.12});
   const add = (sel, kind, step = 1) => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add('rv'); if (kind) el.classList.add(kind); el.style.setProperty('--i', step ? i % 4 : 0); show.observe(el); });
-  document.querySelectorAll('.piece').forEach((el, i) => { const left = i % 4 < 2; el.style.setProperty('--from', left ? '-48px' : '48px'); el.style.setProperty('--tilt', left ? '-6deg' : '6deg'); });
+  document.querySelectorAll('.piece').forEach((el, i) => { const left = i % 5 < 2; el.style.setProperty('--from', left ? '-48px' : '48px'); el.style.setProperty('--tilt', left ? '-6deg' : '6deg'); });
   add('.head > *'); add('.piece', 'roll'); add('figure', 'float'); add('.stage', 'float'); add('.copy > h2, .copy > p, .copy dl > *'); add('.install h2'); add('.steps li'); add('.install .cta'); add('.faq h2'); add('details'); add('.home > *'); add('.credits > *');
 }
