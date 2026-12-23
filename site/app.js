@@ -9,6 +9,29 @@ const PIECES = [
   ['purser','Purser','Heavy and mechanical','A manual typewriter',[190,72,64],41,'PerMagnusLindborg',335898],
   ['pearl','Pearl','Creamy and cushioned','A Rainy 75',[242,200,210],43,'Techrul',815614],
 ].map(([id,name,feel,src,rgb,seed,by,fs]) => ({id,name,feel,src,rgb,seed,by,fs}));
+const ABOUT = {
+  driftwood:'A rounded knock from a mechanical keyboard. Easy to leave on all day.',
+  shingle:'Single key presses, one at a time. A dry tap with a low thump under it.',
+  spindrift:'Cherry MX Blue switches. Every press gives you a crisp, clear click.',
+  kelp:'A mechanical keyboard with a light touch. Quick, gentle taps that stay out of your way.',
+  whitecap:'Blue switches again, but splashier. The click is bright and right up front.',
+  buoy:'An old IBM Model F. Sharp and metallic, and it rings longer than the others.',
+  lantern:'A buckling spring keyboard. Each key snaps down and leaves a small ping.',
+  purser:'A manual typewriter. Solid, heavy strikes for when you want to sound busy.',
+  pearl:'Shaped from a real Rainy 75. Warm and soft, with a small pop at the bottom.',
+};
+// Shown under each sound. To change one, edit the names between the brackets.
+const DESIGNERS = {
+  driftwood:['Shaurya Grover'],
+  shingle:['Shaurya Grover'],
+  spindrift:['Shaurya Grover'],
+  kelp:['Shaurya Grover'],
+  whitecap:['Shaurya Grover'],
+  buoy:['Shaurya Grover'],
+  lantern:['Shaurya Grover'],
+  purser:['Shaurya Grover'],
+  pearl:['Shaurya Grover', 'Om Nagri'],
+};
 const $ = id => document.getElementById(id);
 const rng = seed => { let s = seed; return () => (s = s * 48271 % 2147483647) / 2147483647; };
 
@@ -212,7 +235,7 @@ function dip(on) { // a quick tap still shows: the rock stays down for at least 
 /* ---------- sound shelf ---------- */
 PIECES.forEach(p => {
   const b = document.createElement('button'); b.className = 'piece'; b.type = 'button'; b.dataset.id = p.id;
-  b.innerHTML = `<span class="rock" aria-hidden="true"></span><strong>${p.name}</strong><span>${p.feel}</span><span>${p.src}</span><em aria-hidden="true"><span class="desk">Type now</span><span class="touch">Tap to play</span></em>`;
+  b.innerHTML = `<span class="rock" aria-hidden="true"></span><strong>${p.name}</strong><span class="feel">${p.feel}</span><span class="about">${ABOUT[p.id]}</span><span class="by">Sound designer${DESIGNERS[p.id].length > 1 ? 's' : ''}<b>${DESIGNERS[p.id].join('<br>')}</b></span><em aria-hidden="true"><span class="desk">Type now</span><span class="touch">Tap to play</span></em>`;
   rock(b.firstChild, p.seed, p.rgb).id = p.id;
   // The rock behaves like a key: down when you press it, up when you let go.
   b.addEventListener('pointerdown', e => { if (e.button) return; choose(p); press('Rock'); });
